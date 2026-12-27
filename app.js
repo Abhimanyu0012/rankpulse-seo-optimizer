@@ -22,7 +22,7 @@
         ${top.map((k, idx) => {
           const y = 20 + idx * 29;
           const isTrap = k.type === "trap";
-          const color = isTrap ? "#f43f5e" : "#0ea5e9";
+          const color = isTrap ? "#B91C1C" : "#18181B";
           const label = k.keyword.length > 24 ? k.keyword.slice(0, 23) + "…" : k.keyword;
           const barW = Math.max(6, Math.min(100, k.ice)) * 1.45;
           return `
@@ -183,18 +183,18 @@
       <svg viewBox="0 0 420 120" role="img" aria-label="On-Page, GEO, and Technical SEO score breakdown">
         <text x="4" y="26" fill="currentColor" font-size="12" font-weight="600">On-Page Basics</text>
         <rect x="140" y="14" width="200" height="16" rx="4" fill="rgba(148,163,184,0.16)" />
-        <rect x="140" y="14" width="${(res.subScores.onPage / 40) * 200}" height="16" rx="4" fill="#0ea5e9" />
-        <text x="348" y="26" fill="#0ea5e9" font-size="12" font-family="JetBrains Mono, monospace">${res.subScores.onPage}/40</text>
+        <rect x="140" y="14" width="${(res.subScores.onPage / 40) * 200}" height="16" rx="4" fill="#18181B" />
+        <text x="348" y="26" fill="#18181B" font-size="12" font-family="Inter, sans-serif" font-weight="600">${res.subScores.onPage}/40</text>
 
         <text x="4" y="62" fill="currentColor" font-size="12" font-weight="600">GEO / AI Citation</text>
         <rect x="140" y="50" width="200" height="16" rx="4" fill="rgba(148,163,184,0.16)" />
-        <rect x="140" y="50" width="${(res.subScores.geo / 25) * 200}" height="16" rx="4" fill="#06b6d4" />
-        <text x="348" y="62" fill="#06b6d4" font-size="12" font-family="JetBrains Mono, monospace">${res.subScores.geo}/25</text>
+        <rect x="140" y="50" width="${(res.subScores.geo / 25) * 200}" height="16" rx="4" fill="#52525B" />
+        <text x="348" y="62" fill="#52525B" font-size="12" font-family="Inter, sans-serif" font-weight="600">${res.subScores.geo}/25</text>
 
         <text x="4" y="98" fill="currentColor" font-size="12" font-weight="600">CWV &amp; E-E-A-T</text>
         <rect x="140" y="86" width="200" height="16" rx="4" fill="rgba(148,163,184,0.16)" />
-        <rect x="140" y="86" width="${(res.subScores.technical / 35) * 200}" height="16" rx="4" fill="#10b981" />
-        <text x="348" y="98" fill="#10b981" font-size="12" font-family="JetBrains Mono, monospace">${res.subScores.technical}/35</text>
+        <rect x="140" y="86" width="${(res.subScores.technical / 35) * 200}" height="16" rx="4" fill="#71717A" />
+        <text x="348" y="98" fill="#71717A" font-size="12" font-family="Inter, sans-serif" font-weight="600">${res.subScores.technical}/35</text>
       </svg>
     `;
 
