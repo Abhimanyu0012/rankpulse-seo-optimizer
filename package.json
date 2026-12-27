@@ -1,0 +1,14 @@
+{
+  "name": "rankpulse-seo-optimizer",
+  "version": "2.0.0",
+  "description": "2026 SEO & GEO Keyword Intelligence, Brand Playbooks, GSC Quick-Win Miner, and On-Page/GEO Audit Suite.",
+  "main": "seo-engine.js",
+  "scripts": {
+    "test": "node --test test/seo-engine.test.js"
+  },
+  "author": "Abhimanyu K",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

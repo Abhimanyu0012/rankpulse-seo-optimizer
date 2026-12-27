@@ -1,7 +1,11 @@
 (() => {
   const $ = (id) => document.getElementById(id);
+  const E = window.RankPulseEngine;
+  const AUDITS_KEY = "rankpulse_audit_history_v1";
+
   let activeKeywords = [];
   let activeBrandId = "minimalist";
+  let lastGscSummary = { total: 0, quickWins: 0, traps: 0, quickWinImpr: 0 };
 
   function showToast(msg) {
     const t = $("toast");
@@ -11,103 +15,92 @@
     showToast._tid = setTimeout(() => t.classList.remove("show"), 2600);
   }
 
-  // --- TAB 1: KEYWORD FINDER ---
+  function renderKeywordOpportunityChart(allKeywords) {
+    const top = allKeywords.slice(0, 7);
+    $("kwOpportunityChart").innerHTML = `
+      <svg viewBox="0 0 460 225" role="img" aria-label="Keyword Opportunity ICE vs Keyword Difficulty chart">
+        ${top.map((k, idx) => {
+          const y = 20 + idx * 29;
+          const isTrap = k.type === "trap";
+          const color = isTrap ? "#f43f5e" : "#0ea5e9";
+          const label = k.keyword.length > 24 ? k.keyword.slice(0, 23) + "…" : k.keyword;
+          const barW = Math.max(6, Math.min(100, k.ice)) * 1.45;
+          return `
+            <text x="4" y="${y + 4}" fill="currentColor" font-size="11">${label}</text>
+            <rect x="165" y="${y - 7}" width="145" height="13" rx="4" fill="rgba(148,163,184,0.14)" />
+            <rect x="165" y="${y - 7}" width="${barW}" height="13" rx="4" fill="${color}" />
+            <text x="318" y="${y + 4}" fill="${color}" font-size="11" font-family="JetBrains Mono, monospace">${isTrap ? "TRAP" : "ICE " + k.ice} · KD ${k.kd}</text>
+          `;
+        }).join("")}
+      </svg>
+    `;
+  }
+
   function generateKeywords() {
     const vKey = $("kwVertical").value;
     const v = window.RANKPULSE_DATA.verticals[vKey];
-    const seed = ($("kwSeed").value || v.defaultSeed).trim().toLowerCase();
-    const filter = $("kwFilter").value;
+    const res = E.generateKeywordMatrix(v, $("kwSeed").value, $("kwFilter").value, $("kwIntentFilter").value);
+    activeKeywords = res.all;
 
-    const winning = v.winningModifiers.map((m) => {
-      const kw = m.pattern.replace(/\{seed\}/g, seed);
-      const ice = Math.round(((m.impact * m.conf * m.ease) / 10));
-      return {
-        keyword: kw,
-        type: "winning",
-        intent: m.intent,
-        kd: m.kd,
-        aioRisk: m.aioRisk,
-        ice,
-        page: m.page,
-        why: m.why
-      };
-    });
+    $("seedHint").style.display = res.usedDefaultSeed ? "block" : "none";
+    $("seedHint").textContent = `Empty seed — showing default vertical seed "${res.seed}".`;
+    $("kwCountLabel").textContent = `${res.visible.length} shown (${res.winningCount} winning, ${res.trapCount} traps)`;
 
-    const traps = v.trapModifiers.map((m) => ({
-      keyword: m.pattern.replace(/\{seed\}/g, seed),
-      type: "trap",
-      intent: m.intent,
-      kd: m.kd,
-      aioRisk: m.aioRisk,
-      ice: 8,
-      page: m.page,
-      why: m.why
-    }));
+    $("kwTableBody").innerHTML = res.visible.length === 0
+      ? `<tr><td colspan="6" class="muted">No keywords match this Cluster + Intent filter combination.</td></tr>`
+      : res.visible.map((k) => {
+          const isTrap = k.type === "trap";
+          const kdCls = k.kd <= 35 ? "tag-green" : k.kd <= 55 ? "tag-amber" : "tag-rose";
+          const aioCls = k.aioRisk.includes("Critical") || k.aioRisk.includes("High") ? "tag-rose" : k.aioRisk === "Medium" ? "tag-amber" : "tag-green";
+          return `
+            <tr class="${isTrap ? "row-trap" : ""}">
+              <td><strong>${k.keyword}</strong></td>
+              <td><span class="tag ${isTrap ? "tag-rose" : "tag-cyan"}">${k.intent}</span></td>
+              <td><span class="tag ${kdCls}">${k.kd}</span></td>
+              <td><span class="tag ${aioCls}">${k.aioRisk}</span></td>
+              <td><strong>${isTrap ? "SKIP" : k.ice}</strong></td>
+              <td><div><strong>${k.page}</strong></div><div class="muted small">${k.why}</div></td>
+            </tr>
+          `;
+        }).join("");
 
-    activeKeywords = [...winning, ...traps].sort((a, b) => b.ice - a.ice);
-
-    const visible = activeKeywords.filter((k) => filter === "all" || k.type === filter);
-    $("kwCountLabel").textContent = `${visible.length} keywords (${winning.length} winning, ${traps.length} traps)`;
-
-    $("kwTableBody").innerHTML = visible.map((k) => {
-      const isTrap = k.type === "trap";
-      const kdCls = k.kd <= 35 ? "tag-green" : k.kd <= 55 ? "tag-amber" : "tag-rose";
-      const aioCls = k.aioRisk.includes("Critical") || k.aioRisk.includes("High") ? "tag-rose" : k.aioRisk === "Medium" ? "tag-amber" : "tag-green";
-      return `
-        <tr class="${isTrap ? "row-trap" : ""}">
-          <td><strong>${k.keyword}</strong></td>
-          <td><span class="tag ${isTrap ? "tag-rose" : "tag-blue"}">${k.intent}</span></td>
-          <td><span class="tag ${kdCls}">${k.kd}</span></td>
-          <td><span class="tag ${aioCls}">${k.aioRisk}</span></td>
-          <td><strong>${isTrap ? "SKIP" : k.ice}</strong></td>
-          <td>
-            <div><strong>${k.page}</strong></div>
-            <div class="muted small">${k.why}</div>
-          </td>
-        </tr>
-      `;
-    }).join("");
+    renderKeywordOpportunityChart(res.all);
+    renderOverviewMetrics();
   }
 
   function analyzeGsc() {
-    const raw = $("gscInput").value.trim();
-    if (!raw) return;
-    const lines = raw.split(/\r?\n/).filter((l) => l.trim());
-    const items = [];
-
-    lines.forEach((line) => {
-      const parts = line.split(",");
-      if (parts.length < 4) return;
-      const query = parts[0].trim();
-      const pos = parseFloat(parts[1]);
-      const impr = parseInt(parts[2], 10);
-      const clicks = parseInt(parts[3], 10);
-      if (isNaN(pos) || isNaN(impr)) return;
-
-      const isQuickWin = pos >= 7.5 && pos <= 20 && !/^what is /i.test(query);
-      const isTrap = /^what is /i.test(query) || /^who is /i.test(query);
-      items.push({ query, pos, impr, clicks, isQuickWin, isTrap });
-    });
-
-    $("gscResults").innerHTML = items.map((it) => {
-      if (it.isTrap) {
-        return `<div class="gsc-item trap"><strong>${it.query}</strong> (Pos ${it.pos}, ${it.impr.toLocaleString()} impr) — <span class="text-rose">Zero-Click AIO Trap:</span> Low CTR expected; deprioritize unless building internal links.</div>`;
-      }
-      if (it.isQuickWin) {
-        return `<div class="gsc-item win"><strong>${it.query}</strong> (Pos ${it.pos}, ${it.impr.toLocaleString()} impr, ${it.clicks} clicks) — <span class="text-green">Quick Win (Pos 8–20):</span> Upgrade H1/Title match, add FAQ schema &amp; 3 internal links to push Top 3.</div>`;
-      }
-      return `<div class="gsc-item"><strong>${it.query}</strong> (Pos ${it.pos}, ${it.impr.toLocaleString()} impr, ${it.clicks} clicks) — Monitor / protect current rank.</div>`;
-    }).join("");
+    const parsed = E.parseGscCsv($("gscInput").value);
+    const errEl = $("gscError");
+    if (parsed.error) {
+      errEl.style.display = "block";
+      errEl.textContent = parsed.error;
+      $("gscSummary").textContent = "";
+      $("gscResults").innerHTML = "";
+      lastGscSummary = { total: 0, quickWins: 0, traps: 0, quickWinImpr: 0 };
+    } else {
+      errEl.style.display = "none";
+      lastGscSummary = parsed.summary;
+      $("gscSummary").innerHTML = `Parsed <strong>${parsed.summary.total}</strong> rows · <strong class="text-green">${parsed.summary.quickWins} Quick Wins (Pos 8–20)</strong> (${parsed.summary.quickWinImpr.toLocaleString("en-IN")} impr) · <strong class="text-rose">${parsed.summary.traps} Traps</strong>`;
+      $("gscResults").innerHTML = parsed.rows.map((it) => {
+        if (it.isTrap) {
+          return `<div class="gsc-item trap"><strong>${it.query}</strong> (Pos ${it.pos}, ${it.impr.toLocaleString()} impr) — <span class="text-rose">Zero-Click AIO Trap:</span> Low CTR expected.</div>`;
+        }
+        if (it.isQuickWin) {
+          return `<div class="gsc-item win"><strong>${it.query}</strong> (Pos ${it.pos}, ${it.impr.toLocaleString()} impr, ${it.clicks} clicks) — <span class="text-green">Quick Win (Pos 8–20):</span> Align H1/Title + add FAQ schema &amp; internal links.</div>`;
+        }
+        return `<div class="gsc-item"><strong>${it.query}</strong> (Pos ${it.pos}, ${it.impr.toLocaleString()} impr, ${it.clicks} clicks) — Monitor / protect rank.</div>`;
+      }).join("");
+    }
+    $("stripGscWins").textContent = lastGscSummary.quickWins;
+    renderOverviewMetrics();
   }
 
-  // --- TAB 2: BRAND PLAYBOOKS ---
   function renderBrandPills() {
     $("brandPills").innerHTML = window.RANKPULSE_DATA.brands.map((b) => `
       <button type="button" class="brand-pill ${b.id === activeBrandId ? "active" : ""}" data-brand="${b.id}">
         ${b.name} <span class="muted small">(${b.category})</span>
       </button>
     `).join("");
-
     document.querySelectorAll(".brand-pill").forEach((btn) => {
       btn.addEventListener("click", () => {
         activeBrandId = btn.dataset.brand;
@@ -126,38 +119,29 @@
           <h2 class="card-title mb-4">${b.name} — ${b.pillar}</h2>
           <p class="muted small">${b.summary}</p>
         </div>
-        <span class="tag tag-blue">${b.category}</span>
+        <span class="tag tag-cyan">${b.category}</span>
       </div>
       <div class="brand-cols">
         <div>
           <strong class="text-green">What Works (Winning Strategy)</strong>
           <ul class="list-clean">${b.works.map((w) => `<li>${w}</li>`).join("")}</ul>
-          <div class="mt-12">
-            <span class="m-label">Winning Keyword Examples:</span>
-            <div class="kw-chips">${b.winningKeywords.map((k) => `<span class="kw-chip text-green">${k}</span>`).join("")}</div>
-          </div>
+          <div class="mt-12"><span class="m-label">Winning Keywords:</span><div class="kw-chips">${b.winningKeywords.map((k) => `<span class="kw-chip text-green">${k}</span>`).join("")}</div></div>
         </div>
         <div>
           <strong class="text-rose">What Fails (Traps Avoided)</strong>
           <ul class="list-clean">${b.fails.map((f) => `<li>${f}</li>`).join("")}</ul>
-          <div class="mt-12">
-            <span class="m-label">Dead / Avoided Keywords:</span>
-            <div class="kw-chips">${b.avoidKeywords.map((k) => `<span class="kw-chip text-rose">${k}</span>`).join("")}</div>
-          </div>
+          <div class="mt-12"><span class="m-label">Avoided Keywords:</span><div class="kw-chips">${b.avoidKeywords.map((k) => `<span class="kw-chip text-rose">${k}</span>`).join("")}</div></div>
         </div>
       </div>
     `;
   }
 
-  // --- TAB 3: ON-PAGE & GEO OPTIMIZER ---
   function runOptimizer() {
-    const kw = ($("optKw").value || "").trim().toLowerCase();
+    const kw = $("optKw").value;
     const brand = ($("optBrand").value || "Brand").trim();
     const slug = ($("optSlug").value || "").trim().toLowerCase();
     const title = ($("optTitle").value || "").trim();
     const meta = ($("optMeta").value || "").trim();
-    const h1 = ($("optH1").value || "").trim();
-    const body = ($("optBody").value || "").trim();
 
     $("titleCharCount").textContent = title.length;
     $("metaCharCount").textContent = meta.length;
@@ -167,97 +151,135 @@
     $("serpTitlePreview").textContent = title || "Untitled Page";
     $("serpDescPreview").textContent = meta || "No meta description provided.";
 
-    const checks = [];
-    let score = 0;
-
-    // 1. Title check (15 pts)
-    const titleHasKw = kw && title.toLowerCase().includes(kw.split(" ").slice(0, 2).join(" "));
-    if (title.length >= 35 && title.length <= 65 && titleHasKw) {
-      score += 15;
-      checks.push({ sev: "sev-ok", title: "Title Tag Optimal (15/15)", body: `Length (${title.length} chars) fits mobile/desktop SERPs without truncation and contains core keyword.` });
-    } else {
-      score += titleHasKw ? 7 : 0;
-      checks.push({ sev: "sev-warn", title: "Title Tag Needs Tuning", body: `Target 35–65 chars (currently ${title.length}) and front-load the primary keyword.` });
-    }
-
-    // 2. Meta Description (10 pts)
-    if (meta.length >= 110 && meta.length <= 160) {
-      score += 10;
-      checks.push({ sev: "sev-ok", title: "Meta Description Strong (10/10)", body: `Length (${meta.length} chars) supports CTR without excessive truncation.` });
-    } else {
-      score += 4;
-      checks.push({ sev: "sev-warn", title: "Meta Description Length Off-Target", body: `Keep between 110–160 chars (currently ${meta.length}) with a clear benefit/proof hook.` });
-    }
-
-    // 3. H1 & Clean URL Slug (15 pts)
-    const cleanSlug = slug.length > 3 && !slug.includes("?") && !slug.includes("_");
-    const h1Matches = kw && h1.toLowerCase().includes(kw.split(" ")[0]);
-    if (cleanSlug && h1Matches) {
-      score += 15;
-      checks.push({ sev: "sev-ok", title: "H1 & Clean Slug Aligned (15/15)", body: "Hyphenated URL slug without parameters and H1 matches search intent." });
-    } else {
-      score += 6;
-      checks.push({ sev: "sev-critical", title: "URL Slug or H1 Mismatch", body: "Use short hyphenated slugs (no underscores or ?sort= parameters) and align H1 with the target keyword." });
-    }
-
-    // 4. GEO / AI Overview Formatting (25 pts)
-    const hasTableOrBullets = body.includes("|") || /^-\s/m.test(body);
-    const hasSubheads = /^##\s/m.test(body);
-    const firstSentenceDirect = body.split("\n")[0]?.length >= 50;
-    const isWhatIsTrap = /^what is /i.test(kw);
-    if (hasTableOrBullets && hasSubheads && firstSentenceDirect && !isWhatIsTrap) {
-      score += 25;
-      checks.push({ sev: "sev-ok", title: "GEO / AI Overview Structure Ready (25/25)", body: "Includes direct lead answer, structured subheadings (H2), and comparison tables/bullets that AI engines cite cleanly." });
-    } else {
-      score += 10;
-      checks.push({
-        sev: isWhatIsTrap ? "sev-critical" : "sev-warn",
-        title: isWhatIsTrap ? "Zero-Click Intent Risk Detected" : "Weak GEO / Scannable Structure",
-        body: isWhatIsTrap
-          ? "Primary keyword starts with 'what is' — high 2026 zero-click AI Overview risk. Pivot to a commercial or comparison modifier."
-          : "Add clear ## H2 sections, a comparison table (| col |), bulleted takeaways, and a direct answer in paragraph 1."
-      });
-    }
-
-    // 5. Technical + CWV + E-E-A-T Checkboxes (35 pts)
-    const techIds = ["chkLcp", "chkInp", "chkCls", "chkSchema", "chkCanonical", "chkEeat"];
-    const passedTech = techIds.filter((id) => $(id).checked).length;
-    const techPts = Math.round((passedTech / techIds.length) * 35);
-    score += techPts;
-    if (passedTech === techIds.length) {
-      checks.push({ sev: "sev-ok", title: "CWV (LCP/INP/CLS), Schema & E-E-A-T Passed (35/35)", body: "All 2026 Core Web Vitals, Product/FAQ schema, canonicals, and first-hand author proof signals checked." });
-    } else {
-      checks.push({ sev: "sev-critical", title: `Technical / E-E-A-T Gaps (${passedTech}/${techIds.length} passed)`, body: "Ensure mobile LCP ≤ 2.5s, INP ≤ 200ms, CLS ≤ 0.1, valid Schema, and visible author/lab credentials." });
-    }
+    const res = E.scorePageAudit({
+      kw,
+      slug,
+      title,
+      meta,
+      h1: $("optH1").value,
+      body: $("optBody").value,
+      tech: {
+        lcp: $("chkLcp").checked,
+        inp: $("chkInp").checked,
+        cls: $("chkCls").checked,
+        schema: $("chkSchema").checked,
+        canonical: $("chkCanonical").checked,
+        eeat: $("chkEeat").checked
+      }
+    });
 
     const ring = $("optScoreRing");
-    ring.textContent = score;
-    ring.className = "score-ring" + (score >= 80 ? "" : score >= 55 ? " warn" : " bad");
-    $("stripPageScore").textContent = `${score}/100`;
-    $("optVerdict").textContent = score >= 80
-      ? "Strong 2026 SEO & GEO Readiness — Ready to publish & track in GSC."
-      : score >= 55
-      ? "Moderate Readiness — Fix highlighted GEO/metadata items before launch."
-      : "High Risk — Fix critical intent, slug, and CWV gaps.";
+    ring.textContent = res.total;
+    ring.className = "score-ring" + (res.total >= 80 ? "" : res.total >= 55 ? " warn" : " bad");
+    $("stripPageScore").textContent = `${res.total}/100`;
+    $("ovAuditBadge").textContent = `${res.total}/100`;
+    $("optVerdict").textContent = res.verdict;
 
-    $("optFindings").innerHTML = checks.map((c) => `
-      <div class="diag-item ${c.sev}">
-        <div class="diag-title">${c.title}</div>
-        <div class="diag-body">${c.body}</div>
-      </div>
+    $("optFindings").innerHTML = res.findings.map((c) => `
+      <div class="diag-item ${c.sev}"><div class="diag-title">${c.title}</div><div class="diag-body">${c.body}</div></div>
     `).join("");
+
+    $("geoBreakdownChart").innerHTML = `
+      <svg viewBox="0 0 420 120" role="img" aria-label="On-Page, GEO, and Technical SEO score breakdown">
+        <text x="4" y="26" fill="currentColor" font-size="12" font-weight="600">On-Page Basics</text>
+        <rect x="140" y="14" width="200" height="16" rx="4" fill="rgba(148,163,184,0.16)" />
+        <rect x="140" y="14" width="${(res.subScores.onPage / 40) * 200}" height="16" rx="4" fill="#0ea5e9" />
+        <text x="348" y="26" fill="#0ea5e9" font-size="12" font-family="JetBrains Mono, monospace">${res.subScores.onPage}/40</text>
+
+        <text x="4" y="62" fill="currentColor" font-size="12" font-weight="600">GEO / AI Citation</text>
+        <rect x="140" y="50" width="200" height="16" rx="4" fill="rgba(148,163,184,0.16)" />
+        <rect x="140" y="50" width="${(res.subScores.geo / 25) * 200}" height="16" rx="4" fill="#06b6d4" />
+        <text x="348" y="62" fill="#06b6d4" font-size="12" font-family="JetBrains Mono, monospace">${res.subScores.geo}/25</text>
+
+        <text x="4" y="98" fill="currentColor" font-size="12" font-weight="600">CWV &amp; E-E-A-T</text>
+        <rect x="140" y="86" width="200" height="16" rx="4" fill="rgba(148,163,184,0.16)" />
+        <rect x="140" y="86" width="${(res.subScores.technical / 35) * 200}" height="16" rx="4" fill="#10b981" />
+        <text x="348" y="98" fill="#10b981" font-size="12" font-family="JetBrains Mono, monospace">${res.subScores.technical}/35</text>
+      </svg>
+    `;
+
+    renderOverviewMetrics(res);
+    return res;
   }
 
-  // --- TAB 4: CTR CURVE & UPDATES ---
-  function renderCtrAndUpdates() {
-    const vol = +$("ctrVol").value || 0;
-    const pos = Math.min(10, Math.max(1, parseInt($("ctrPos").value || "1", 10)));
-    const row = window.RANKPULSE_DATA.ctrCurve.find((r) => r.pos === pos) || window.RANKPULSE_DATA.ctrCurve[0];
+  function renderOverviewMetrics(auditRes) {
+    const scoreText = auditRes ? `${auditRes.total}/100` : $("stripPageScore").textContent;
+    const winning = activeKeywords.filter((k) => k.type === "winning");
+    const avgIce = winning.length ? Math.round(winning.reduce((s, k) => s + k.ice, 0) / winning.length) : 0;
 
-    $("estClicksNoAio").textContent = Math.round(vol * (row.noAio / 100)).toLocaleString("en-IN");
-    $("estCtrNoAio").textContent = `CTR: ${row.noAio}% (Traditional SERP)`;
-    $("estClicksWithAio").textContent = Math.round(vol * (row.withAio / 100)).toLocaleString("en-IN");
-    $("estCtrWithAio").textContent = `CTR: ${row.withAio}% (-${Math.round(((row.noAio - row.withAio) / row.noAio) * 100)}% compression)`;
+    $("overviewMetrics").innerHTML = `
+      <div class="metric-box highlight-cyan"><span class="m-label">Winning Keywords</span><span class="m-val">${winning.length}</span><span class="m-sub">Avg ICE: ${avgIce} (Estimate)</span></div>
+      <div class="metric-box"><span class="m-label">GSC Pos 8–20 Quick Wins</span><span class="m-val text-green">${lastGscSummary.quickWins}</span><span class="m-sub">${lastGscSummary.quickWinImpr.toLocaleString("en-IN")} impr (Measured)</span></div>
+      <div class="metric-box"><span class="m-label">Page Audit Score</span><span class="m-val">${scoreText}</span><span class="m-sub">On-Page + GEO + CWV</span></div>
+      <div class="metric-box"><span class="m-label">Saved Audit Snapshots</span><span class="m-val">${getAuditHistory().length}</span><span class="m-sub">Stored locally</span></div>
+    `;
+  }
+
+  // Historical Audit Comparison
+  function getAuditHistory() {
+    try { return JSON.parse(localStorage.getItem(AUDITS_KEY) || "[]"); } catch { return []; }
+  }
+  function setAuditHistory(arr) {
+    try { localStorage.setItem(AUDITS_KEY, JSON.stringify(arr)); } catch { showToast("Storage full"); }
+  }
+
+  function renderAuditHistory() {
+    const arr = getAuditHistory();
+    if (arr.length === 0) {
+      $("auditHistoryList").innerHTML = `<p class="muted small">Save a baseline audit, edit your draft/CWV checks, and save again to compare score deltas.</p>`;
+      return;
+    }
+    $("auditHistoryList").innerHTML = arr.map((a, idx) => {
+      const prev = arr[idx + 1];
+      const delta = prev ? a.total - prev.total : null;
+      const deltaTag = delta === null ? "" : delta >= 0
+        ? `<span class="tag tag-green">+${delta} pts</span>`
+        : `<span class="tag tag-rose">${delta} pts</span>`;
+      return `
+        <div class="saved-item">
+          <div>
+            <strong>${a.kw || "Untitled"}</strong> ${deltaTag}
+            <div class="muted small">${a.date} · Score ${a.total}/100 (On-Page ${a.onPage}/40 · GEO ${a.geo}/25 · Tech ${a.technical}/35)</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-xs" data-del-audit="${idx}">Delete</button>
+        </div>
+      `;
+    }).join("");
+
+    document.querySelectorAll("[data-del-audit]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const list = getAuditHistory();
+        list.splice(+b.dataset.delAudit, 1);
+        setAuditHistory(list);
+        renderAuditHistory();
+        renderOverviewMetrics();
+      });
+    });
+  }
+
+  function saveCurrentAudit() {
+    const res = runOptimizer();
+    const arr = getAuditHistory();
+    arr.unshift({
+      kw: ($("optKw").value || "Page Audit").trim(),
+      date: new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }),
+      total: res.total,
+      onPage: res.subScores.onPage,
+      geo: res.subScores.geo,
+      technical: res.subScores.technical
+    });
+    setAuditHistory(arr.slice(0, 10));
+    renderAuditHistory();
+    renderOverviewMetrics(res);
+    showToast("Saved audit snapshot (" + res.total + "/100)");
+  }
+
+  function renderCtrAndUpdates() {
+    const est = E.estimateAioTraffic(window.RANKPULSE_DATA.ctrCurve, $("ctrVol").value, $("ctrPos").value);
+    $("estClicksNoAio").textContent = est.clicksNoAio.toLocaleString("en-IN");
+    $("estCtrNoAio").textContent = `CTR: ${est.ctrNoAio}% (Traditional SERP)`;
+    $("estClicksWithAio").textContent = est.clicksWithAio.toLocaleString("en-IN");
+    $("estCtrWithAio").textContent = `CTR: ${est.ctrWithAio}% (-${est.compressionPct}% compression)`;
 
     $("ctrBars").innerHTML = window.RANKPULSE_DATA.ctrCurve.map((r) => `
       <div class="ctr-row">
@@ -271,48 +293,81 @@
     `).join("");
 
     $("updateTimeline").innerHTML = window.RANKPULSE_DATA.updates2026.map((u) => {
-      const cls = u.type === "core" ? "tag-blue" : u.type === "spam" ? "tag-rose" : "tag-amber";
+      const cls = u.type === "core" ? "tag-cyan" : u.type === "spam" ? "tag-rose" : "tag-amber";
       return `
         <div class="tl-item">
-          <div class="tl-head">
-            <strong>${u.name}</strong>
-            <span class="tl-date">${u.date} <span class="tag ${cls}">${u.type.toUpperCase()}</span></span>
-          </div>
+          <div class="tl-head"><strong>${u.name}</strong><span class="tl-date">${u.date} <span class="tag ${cls}">${u.type.toUpperCase()}</span></span></div>
           <div class="tl-note">${u.note}</div>
         </div>
       `;
     }).join("");
   }
 
-  // --- EVENTS ---
-  document.querySelectorAll(".nav-tab").forEach((btn) => {
+  // Navigation & Theme
+  const titles = {
+    overview: "SEO Overview",
+    finder: "Keyword Finder & GSC",
+    brands: "Brand Playbooks (Works vs. Fails)",
+    optimizer: "On-Page & GEO Audit",
+    "serp-radar": "2026 CTR Curve & Update Radar"
+  };
+
+  document.querySelectorAll(".nav-item").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".nav-tab").forEach((b) => {
-        b.classList.remove("active");
-        b.setAttribute("aria-selected", "false");
-      });
+      document.querySelectorAll(".nav-item").forEach((b) => { b.classList.remove("active"); b.setAttribute("aria-selected", "false"); });
       document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
       btn.classList.add("active");
       btn.setAttribute("aria-selected", "true");
       $("tab-" + btn.dataset.tab).classList.add("active");
+      $("viewTitle").textContent = titles[btn.dataset.tab] || "RankPulse";
+      $("sidebar").classList.remove("open");
     });
   });
 
+  $("btnOpenDrawer").addEventListener("click", () => $("sidebar").classList.add("open"));
+  $("btnCloseDrawer").addEventListener("click", () => $("sidebar").classList.remove("open"));
+
+  const syncTheme = () => {
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    $("btnThemeToggle").textContent = isLight ? "Theme: Light" : "Theme: Dark";
+  };
+  syncTheme();
+  $("btnThemeToggle").addEventListener("click", () => {
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    if (isLight) {
+      document.documentElement.removeAttribute("data-theme");
+      try { localStorage.setItem("rankpulse_theme", "dark"); } catch {}
+    } else {
+      document.documentElement.setAttribute("data-theme", "light");
+      try { localStorage.setItem("rankpulse_theme", "light"); } catch {}
+    }
+    syncTheme();
+  });
+
+  // Wire Inputs & Actions
   $("kwVertical").addEventListener("change", () => {
-    const v = window.RANKPULSE_DATA.verticals[$("kwVertical").value];
-    $("kwSeed").value = v.defaultSeed;
+    $("kwSeed").value = window.RANKPULSE_DATA.verticals[$("kwVertical").value].defaultSeed;
     generateKeywords();
   });
   $("kwFilter").addEventListener("change", generateKeywords);
+  $("kwIntentFilter").addEventListener("change", generateKeywords);
   $("btnGenKw").addEventListener("click", generateKeywords);
   $("btnMineGsc").addEventListener("click", analyzeGsc);
 
-  ["optKw", "optBrand", "optSlug", "optTitle", "optMeta", "optH1", "optBody"].forEach((id) => {
-    $(id).addEventListener("input", runOptimizer);
+  $("gscFile").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      $("gscInput").value = String(reader.result || "");
+      analyzeGsc();
+      showToast("Loaded GSC CSV: " + file.name);
+    };
+    reader.readAsText(file);
   });
-  ["chkLcp", "chkInp", "chkCls", "chkSchema", "chkCanonical", "chkEeat"].forEach((id) => {
-    $(id).addEventListener("change", runOptimizer);
-  });
+
+  ["optKw", "optBrand", "optSlug", "optTitle", "optMeta", "optH1", "optBody"].forEach((id) => $(id).addEventListener("input", runOptimizer));
+  ["chkLcp", "chkInp", "chkCls", "chkSchema", "chkCanonical", "chkEeat"].forEach((id) => $(id).addEventListener("change", runOptimizer));
 
   $("btnLoadGoodDraft").addEventListener("click", () => {
     $("optKw").value = "10% niacinamide serum for oily skin";
@@ -334,22 +389,23 @@
     $("optTitle").value = "Home - GlowShop Best Products Online Buy Now Cheap Best Skincare In India Today";
     $("optMeta").value = "Buy skincare online.";
     $("optH1").value = "Welcome to GlowShop";
-    $("optBody").value = "Niacinamide is a popular ingredient used in skincare products. Buy our best serum today for glowing skin.";
+    $("optBody").value = "";
     ["chkLcp", "chkInp", "chkSchema", "chkEeat"].forEach((id) => ($(id).checked = false));
     runOptimizer();
-    showToast("Loaded weak draft with common SEO traps");
+    showToast("Loaded weak draft with SEO/GEO traps");
   });
 
+  $("btnSaveAudit").addEventListener("click", saveCurrentAudit);
+  $("btnSaveAuditInline").addEventListener("click", saveCurrentAudit);
   $("ctrVol").addEventListener("input", renderCtrAndUpdates);
   $("ctrPos").addEventListener("input", renderCtrAndUpdates);
 
   $("btnExportCsv").addEventListener("click", () => {
-    const headers = ["Keyword", "Status", "Intent", "Est_KD", "AIO_Risk", "ICE_Score", "Target_Page"];
+    const headers = ["Keyword", "Status", "Intent", "Est_KD", "AIO_Risk", "ICE_Score", "Target_Page", "Source_Type"];
     const rows = activeKeywords.map((k) => [
-      `"${k.keyword}"`, k.type.toUpperCase(), `"${k.intent}"`, k.kd, `"${k.aioRisk}"`, k.type === "trap" ? 0 : k.ice, `"${k.page}"`
+      `"${k.keyword}"`, k.type.toUpperCase(), `"${k.intent}"`, k.kd, `"${k.aioRisk}"`, k.type === "trap" ? 0 : k.ice, `"${k.page}"`, "Directional_Estimate"
     ].join(","));
-    const csv = [headers.join(","), ...rows].join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "rankpulse-keyword-matrix.csv";
@@ -365,5 +421,6 @@
   renderBrandPills();
   renderBrandDetail();
   runOptimizer();
+  renderAuditHistory();
   renderCtrAndUpdates();
 })();

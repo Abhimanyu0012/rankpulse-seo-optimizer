@@ -3,353 +3,365 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RankPulse — 2026 SEO Keyword Finder, Brand Intelligence &amp; Page Optimizer</title>
-  <meta name="description" content="2026 Google SEO & GEO keyword finder, winning vs dead keyword patterns across top Indian & global brands, live on-page grader, and AI Overview CTR simulator." />
+  <title>RankPulse — 2026 SEO Keyword Finder, Brand Playbooks &amp; GEO Optimizer</title>
+  <meta name="description" content="2026 SEO & GEO Keyword Intelligence, real GSC Pos 8-20 CSV quick-win miner, brand playbooks, KD vs ICE opportunity chart, and historical page audit comparison." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("rankpulse_theme") === "light") {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div class="app-shell">
-    <header class="topbar">
-      <div class="topbar-inner">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="sb-head">
         <div class="brand">
           <div class="brand-mark" aria-hidden="true">RP</div>
           <div>
-            <div class="brand-title">RankPulse <span class="badge-beta">2026 SEO + GEO</span></div>
-            <div class="brand-sub">Winning Keyword Finder • Brand SEO Intelligence • AI Overview Grader</div>
+            <div class="brand-title">RankPulse <span class="badge-accent">v2.0</span></div>
+            <div class="brand-sub">SEO &amp; GEO Intelligence</div>
           </div>
         </div>
-        <div class="topbar-actions">
-          <button id="btnExportCsv" class="btn btn-secondary" type="button">Export Keywords CSV</button>
-          <button id="btnPrintReport" class="btn btn-primary" type="button">Export PDF Audit</button>
+        <button type="button" id="btnCloseDrawer" class="icon-btn mobile-only" aria-label="Close navigation">✕</button>
+      </div>
+
+      <div class="sb-section">
+        <span class="sb-label">Workspace</span>
+        <nav class="sb-nav" role="tablist">
+          <button class="nav-item active" role="tab" aria-selected="true" data-tab="overview">
+            <span>SEO Overview</span>
+          </button>
+          <button class="nav-item" role="tab" aria-selected="false" data-tab="finder">
+            <span>Keyword Finder &amp; GSC</span>
+          </button>
+          <button class="nav-item" role="tab" aria-selected="false" data-tab="brands">
+            <span>Brand Playbooks</span>
+          </button>
+          <button class="nav-item" role="tab" aria-selected="false" data-tab="optimizer">
+            <span>On-Page &amp; GEO Audit</span>
+          </button>
+          <button class="nav-item" role="tab" aria-selected="false" data-tab="serp-radar">
+            <span>2026 CTR &amp; Updates</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sb-section">
+        <span class="sb-label">Data Epistemology</span>
+        <div class="legend-box">
+          <div><span class="tag tag-green">Measured</span> GSC CSV uploads</div>
+          <div><span class="tag tag-cyan">Benchmark</span> 2026 SERP / Updates</div>
+          <div><span class="tag tag-amber">Estimate</span> Heuristic KD &amp; ICE</div>
         </div>
       </div>
 
+      <div class="sb-foot">
+        <div class="sb-actions">
+          <button type="button" id="btnThemeToggle" class="btn btn-secondary btn-sm">Theme: Dark</button>
+          <button type="button" id="btnPrintReport" class="btn btn-primary btn-sm">Export PDF</button>
+        </div>
+        <div class="sb-meta">Built by Abhimanyu K • Client-Side</div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="btnOpenDrawer" class="icon-btn mobile-only" aria-label="Open navigation">☰</button>
+          <div>
+            <div class="topbar-title" id="viewTitle">SEO Overview</div>
+            <div class="topbar-sub">2026 AI Overview (GEO) • E-E-A-T • Core Web Vitals</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button type="button" id="btnSaveAudit" class="btn btn-secondary btn-sm">Save Audit</button>
+          <button type="button" id="btnExportCsv" class="btn btn-primary btn-sm">Export CSV</button>
+        </div>
+      </header>
+
+      <!-- KPI Strip -->
       <div class="kpi-strip">
         <div class="kpi-pill">
-          <span class="kpi-label">2026 Zero-Click Rate</span>
+          <span class="kpi-label">2026 Zero-Click <span class="tag tag-cyan">Benchmark</span></span>
           <span class="kpi-val text-amber">~68%</span>
         </div>
         <div class="kpi-pill">
-          <span class="kpi-label">Pos #1 CTR (No AIO vs AIO)</span>
+          <span class="kpi-label">Pos #1 CTR (No AIO → AIO)</span>
           <span class="kpi-val">22.6% → 3.6%</span>
         </div>
         <div class="kpi-pill">
-          <span class="kpi-label">CWV Good Thresholds</span>
-          <span class="kpi-val text-green">LCP ≤2.5s • INP ≤200ms</span>
+          <span class="kpi-label">GSC Quick Wins <span class="tag tag-green">Measured</span></span>
+          <span class="kpi-val text-cyan" id="stripGscWins">0</span>
         </div>
         <div class="kpi-pill">
           <span class="kpi-label">Latest Core Update</span>
           <span class="kpi-val">Dec 2–18, 2026</span>
         </div>
         <div class="kpi-pill">
-          <span class="kpi-label">Active Page Score</span>
-          <span class="kpi-val text-blue" id="stripPageScore">—/100</span>
+          <span class="kpi-label">Active Audit Score</span>
+          <span class="kpi-val text-cyan" id="stripPageScore">—/100</span>
         </div>
       </div>
 
-      <nav class="nav-tabs" role="tablist" aria-label="RankPulse Modules">
-        <button class="nav-tab active" role="tab" aria-selected="true" data-tab="finder">
-          1. Keyword Finder &amp; Trap Filter
-        </button>
-        <button class="nav-tab" role="tab" aria-selected="false" data-tab="brands">
-          2. Brand Playbooks (Works vs. Fails)
-        </button>
-        <button class="nav-tab" role="tab" aria-selected="false" data-tab="optimizer">
-          3. On-Page &amp; GEO Optimizer
-        </button>
-        <button class="nav-tab" role="tab" aria-selected="false" data-tab="serp-radar">
-          4. 2026 CTR Curve &amp; Update Radar
-        </button>
-      </nav>
-    </header>
+      <main class="main-content">
+        <!-- TAB 0: SEO OVERVIEW -->
+        <section id="tab-overview" class="tab-panel active" role="tabpanel">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head-row">
+                <h2 class="card-title">Keyword Opportunity Matrix (KD vs. ICE)</h2>
+                <span class="tag tag-amber">Directional Estimate</span>
+              </div>
+              <p class="muted small mb-12">
+                Higher ICE + Lower KD = top-priority commercial &amp; GEO targets. Red bars represent zero-click / marketplace traps to skip.
+              </p>
+              <div id="kwOpportunityChart" class="svg-box"></div>
+            </div>
 
-    <main class="main-content">
-      <!-- TAB 1: KEYWORD FINDER & TRAP FILTER -->
-      <section id="tab-finder" class="tab-panel active" role="tabpanel">
-        <div class="panel-header">
-          <div>
-            <h1>Winning Keyword Finder &amp; Zero-Click Trap Filter</h1>
-            <p class="muted">
-              Stop chasing high-volume informational keywords killed by 2026 AI Overviews. Generate ICE-scored commercial &amp; GEO-ready clusters—or paste your Search Console CSV to mine quick wins (Positions 8–20).
-            </p>
-          </div>
-        </div>
-
-        <div class="card mb-18">
-          <div class="finder-bar">
-            <div class="field">
-              <label for="kwVertical">Industry Vertical</label>
-              <select id="kwVertical">
-                <option value="d2c_skincare">India D2C — Skincare &amp; Beauty</option>
-                <option value="b2b_saas">B2B SaaS &amp; Tech Tools</option>
-                <option value="local_service">Local Services / AutoCare / Clinics</option>
-                <option value="health_fitness">Health, Nutrition &amp; Supplements</option>
-                <option value="edtech">EdTech, Courses &amp; Coaching</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="kwSeed">Seed Product / Topic</label>
-              <input type="text" id="kwSeed" value="niacinamide serum" placeholder="e.g. ceramic coating, crm software" />
-            </div>
-            <div class="field">
-              <label for="kwFilter">Show Cluster</label>
-              <select id="kwFilter">
-                <option value="all">All (Winning + Dead Traps)</option>
-                <option value="winning">Winning Opportunities Only</option>
-                <option value="trap">Dead / Trap Keywords Only</option>
-              </select>
-            </div>
-            <div class="field align-end">
-              <button id="btnGenKw" class="btn btn-primary" type="button">Generate Keyword Matrix</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid-2-wide">
-          <div class="card">
-            <div class="card-head-row">
-              <h2 class="card-title">Keyword Strategy Matrix (ICE Prioritized)</h2>
-              <span class="muted small" id="kwCountLabel">—</span>
-            </div>
-            <div class="table-wrap">
-              <table class="kw-table">
-                <thead>
-                  <tr>
-                    <th>Keyword</th>
-                    <th>Intent</th>
-                    <th>Est. KD</th>
-                    <th>AIO Risk</th>
-                    <th>ICE</th>
-                    <th>Target Page &amp; Strategic Reason</th>
-                  </tr>
-                </thead>
-                <tbody id="kwTableBody"></tbody>
-              </table>
+            <div class="card">
+              <div class="card-head-row">
+                <h2 class="card-title">GEO &amp; Page Audit Breakdown</h2>
+                <span class="tag tag-cyan" id="ovAuditBadge">—/100</span>
+              </div>
+              <p class="muted small mb-12">
+                Live readiness split across On-Page Basics (/40), AI Overview GEO Structure (/25), and CWV / E-E-A-T (/35).
+              </p>
+              <div id="geoBreakdownChart" class="svg-box"></div>
             </div>
           </div>
 
-          <div class="card">
-            <h2 class="card-title">GSC Quick-Win Miner (Pos 8–20)</h2>
-            <p class="muted small mb-12">
-              Paste rows from Google Search Console (<code>query,position,impressions,clicks</code>) to spot striking-distance keywords you can push to Top 3.
-            </p>
-            <textarea id="gscInput" rows="7" class="mono-area">10% niacinamide serum oily skin,11.4,4200,48
-niacinamide vs salicylic acid india,9.2,3100,62
-best serum for acne scars under 500,14.8,2900,19
-what is niacinamide,18.5,14000,12
-niacinamide serum for open pores,6.1,5400,210</textarea>
-            <button id="btnMineGsc" class="btn btn-secondary btn-sm mt-8" type="button">Analyze GSC Quick Wins</button>
-            <div id="gscResults" class="gsc-results mt-12"></div>
+          <div class="card mt-16">
+            <h2 class="card-title">Workspace Snapshot &amp; Quick Actions</h2>
+            <div class="metrics-grid cols-4" id="overviewMetrics"></div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- TAB 2: BRAND INTELLIGENCE VAULT -->
-      <section id="tab-brands" class="tab-panel" role="tabpanel">
-        <div class="panel-header">
-          <div>
-            <h1>Brand SEO Intelligence: What Works vs. What Fails</h1>
-            <p class="muted">
-              Real playbooks from leading Indian &amp; global brands across Skincare, E-Commerce, Health-Tech, SaaS, Omnichannel Retail, and Local Services.
-            </p>
-          </div>
-        </div>
-
-        <div class="brand-pills" id="brandPills"></div>
-
-        <div class="card mt-16" id="brandDetailCard"></div>
-
-        <div class="card mt-18">
-          <h2 class="card-title">2026 Outdated SEO Advice vs. Current Google Reality</h2>
-          <div class="myths-grid">
-            <div class="myth-box">
-              <span class="badge-rose">OUTDATED MYTH</span>
-              <strong>Meta Keywords Tag &amp; Exact Keyword Density %</strong>
-              <p>Google ignores <code>&lt;meta name="keywords"&gt;</code> completely; forcing density triggers spam/stuffing filters.</p>
-            </div>
-            <div class="myth-box">
-              <span class="badge-rose">OUTDATED MYTH</span>
-              <strong>"Write 2,500+ Words" &amp; Fake Update Dates</strong>
-              <p>Word count is not a ranking factor. Changing publish dates without real content updates violates Helpful Content trust rules.</p>
-            </div>
-            <div class="myth-box">
-              <span class="badge-rose">OUTDATED MYTH</span>
-              <strong><code>llms.txt</code> Required for AI Overviews</strong>
-              <p>Google AI Overviews &amp; AI Mode use the normal search index and ignore <code>llms.txt</code>. Standard crawlability + clean structure wins.</p>
-            </div>
-            <div class="myth-box">
-              <span class="badge-rose">OUTDATED MYTH</span>
-              <strong>Optimizing for FID (First Input Delay)</strong>
-              <p>INP (Interaction to Next Paint ≤ 200ms) replaced FID across all Core Web Vitals field assessments.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 3: ON-PAGE & GEO OPTIMIZER -->
-      <section id="tab-optimizer" class="tab-panel" role="tabpanel">
-        <div class="panel-header">
-          <div>
-            <h1>Live On-Page, GEO &amp; Technical SEO Optimizer</h1>
-            <p class="muted">
-              Audit any landing page or blog draft against 2026 Google On-Page, AI Overview citation formatting, E-E-A-T, and Core Web Vitals standards.
-            </p>
-          </div>
-          <div class="sample-pills">
-            <button type="button" class="btn btn-xs btn-secondary" id="btnLoadGoodDraft">Load: Optimized D2C Draft</button>
-            <button type="button" class="btn btn-xs btn-secondary" id="btnLoadWeakDraft">Load: Weak / Trap Draft</button>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="card">
-            <h2 class="card-title">Page Metadata &amp; Draft Content</h2>
-            <div class="form-grid">
+        <!-- TAB 1: KEYWORD FINDER & GSC -->
+        <section id="tab-finder" class="tab-panel" role="tabpanel">
+          <div class="card mb-16">
+            <div class="finder-bar">
               <div class="field">
-                <label for="optKw">Primary Target Keyword</label>
-                <input type="text" id="optKw" value="10% niacinamide serum for oily skin" />
+                <label for="kwVertical">Industry Vertical</label>
+                <select id="kwVertical">
+                  <option value="d2c_skincare">India D2C — Skincare &amp; Beauty</option>
+                  <option value="b2b_saas">B2B SaaS &amp; Tech Tools</option>
+                  <option value="local_service">Local Services / AutoCare / Clinics</option>
+                  <option value="health_fitness">Health, Nutrition &amp; Supplements</option>
+                  <option value="edtech">EdTech, Courses &amp; Coaching</option>
+                </select>
               </div>
               <div class="field">
-                <label for="optBrand">Brand / Store Name</label>
-                <input type="text" id="optBrand" value="PureForm Labs" />
+                <label for="kwSeed">Seed Product / Topic</label>
+                <input type="text" id="kwSeed" value="niacinamide serum" placeholder="e.g. ceramic coating, crm software" />
               </div>
-              <div class="field full-span">
-                <label for="optSlug">URL Slug (e.g. /products/10-niacinamide-serum-oily-skin)</label>
-                <input type="text" id="optSlug" value="/products/10-niacinamide-serum-oily-skin" />
+              <div class="field">
+                <label for="kwFilter">Cluster</label>
+                <select id="kwFilter">
+                  <option value="all">All (Winning + Traps)</option>
+                  <option value="winning">Winning Only</option>
+                  <option value="trap">Dead Traps Only</option>
+                </select>
               </div>
-              <div class="field full-span">
-                <label for="optTitle">Title Tag (<span id="titleCharCount">0</span>/60 chars)</label>
-                <input type="text" id="optTitle" value="10% Niacinamide Serum for Oily Skin | Dermatologist Tested — PureForm" />
+              <div class="field">
+                <label for="kwIntentFilter">Search Intent</label>
+                <select id="kwIntentFilter">
+                  <option value="all">All Intents</option>
+                  <option value="commercial">Commercial</option>
+                  <option value="transactional">Transactional</option>
+                  <option value="geo">GEO / Comparison</option>
+                  <option value="local">Local</option>
+                </select>
               </div>
-              <div class="field full-span">
-                <label for="optMeta">Meta Description (<span id="metaCharCount">0</span>/155 chars)</label>
-                <input type="text" id="optMeta" value="Control excess sebum and fade post-acne marks in 4 weeks with 10% Niacinamide + 1% Zinc. Fragrance-free, lab-tested for humid Indian weather." />
+              <div class="field">
+                <button id="btnGenKw" class="btn btn-primary" type="button">Generate</button>
               </div>
-              <div class="field full-span">
-                <label for="optH1">H1 Heading</label>
-                <input type="text" id="optH1" value="10% Niacinamide + Zinc Serum for Oily &amp; Acne-Prone Skin" />
+            </div>
+            <div id="seedHint" class="muted small mt-8" style="display:none;"></div>
+          </div>
+
+          <div class="grid-2-wide">
+            <div class="card">
+              <div class="card-head-row">
+                <h2 class="card-title">Keyword Strategy Matrix <span class="tag tag-amber">Estimate</span></h2>
+                <span class="muted small" id="kwCountLabel">—</span>
               </div>
-              <div class="field full-span">
-                <label for="optBody">Page Body / Draft Copy (Supports Markdown-style headings ##, bullets -, tables |)</label>
-                <textarea id="optBody" rows="7">10% Niacinamide Serum for Oily Skin reduces excess oil within 14 days without clogging pores. Clinical patch testing on 120 Indian volunteers in humid conditions showed a 34% drop in midday shine.
+              <div class="table-wrap">
+                <table class="kw-table">
+                  <thead>
+                    <tr>
+                      <th>Keyword</th>
+                      <th>Intent</th>
+                      <th>Est. KD</th>
+                      <th>AIO Risk</th>
+                      <th>ICE</th>
+                      <th>Target Page &amp; Strategic Reason</th>
+                    </tr>
+                  </thead>
+                  <tbody id="kwTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head-row">
+                <h2 class="card-title">GSC Quick-Win Miner <span class="tag tag-green">Measured</span></h2>
+              </div>
+              <p class="muted small mb-12">
+                Upload a Google Search Console <code>Queries.csv</code> export (<code>Top queries,Clicks,Impressions,CTR,Position</code>) or paste rows below.
+              </p>
+              <div class="upload-row mb-12">
+                <input type="file" id="gscFile" accept=".csv,text/csv" aria-label="Upload GSC CSV file" />
+              </div>
+              <textarea id="gscInput" rows="6" class="mono-area">Top queries,Clicks,Impressions,CTR,Position
+"10% niacinamide serum, oily skin",48,"4,200",1.14%,11.4
+niacinamide vs salicylic acid india,62,"3,100",2.00%,9.2
+best serum for acne scars under 500,19,"2,900",0.66%,14.8
+what is niacinamide,12,"14,000",0.09%,18.5
+niacinamide serum for open pores,210,"5,400",3.89%,6.1</textarea>
+              <button id="btnMineGsc" class="btn btn-secondary btn-sm mt-8" type="button">Analyze GSC Quick Wins</button>
+              <div id="gscError" class="error-banner mt-8" style="display:none;"></div>
+              <div id="gscSummary" class="muted small mt-8"></div>
+              <div id="gscResults" class="gsc-results mt-8"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: BRAND PLAYBOOKS -->
+        <section id="tab-brands" class="tab-panel" role="tabpanel">
+          <div class="brand-pills" id="brandPills"></div>
+          <div class="card mt-16" id="brandDetailCard"></div>
+
+          <div class="card mt-16">
+            <h2 class="card-title">2026 Outdated SEO Advice vs. Current Google Reality</h2>
+            <div class="myths-grid">
+              <div class="myth-box"><span class="badge-rose">OUTDATED MYTH</span><strong>Meta Keywords Tag &amp; Keyword Density %</strong><p>Google ignores <code>&lt;meta name="keywords"&gt;</code>; forcing density triggers spam filters.</p></div>
+              <div class="myth-box"><span class="badge-rose">OUTDATED MYTH</span><strong>"Write 2,500+ Words" &amp; Fake Dates</strong><p>Word count is not a ranking factor; faking update dates violates Helpful Content trust rules.</p></div>
+              <div class="myth-box"><span class="badge-rose">OUTDATED MYTH</span><strong><code>llms.txt</code> Required for AI Overviews</strong><p>Google AI Overviews use the normal search index and ignore <code>llms.txt</code>.</p></div>
+              <div class="myth-box"><span class="badge-rose">OUTDATED MYTH</span><strong>Optimizing for FID (First Input Delay)</strong><p>INP (Interaction to Next Paint ≤ 200ms) replaced FID in Core Web Vitals.</p></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: ON-PAGE & GEO AUDIT -->
+        <section id="tab-optimizer" class="tab-panel" role="tabpanel">
+          <div class="panel-header-inline mb-16">
+            <p class="muted small">Audit metadata, clean URLs, AI Overview formatting, Core Web Vitals, and save snapshots for historical comparison.</p>
+            <div class="sample-pills">
+              <button type="button" class="btn btn-xs btn-secondary" id="btnLoadGoodDraft">Load: Optimized D2C Draft</button>
+              <button type="button" class="btn btn-xs btn-secondary" id="btnLoadWeakDraft">Load: Weak / Trap Draft</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h2 class="card-title">Page Metadata &amp; Draft Content</h2>
+              <div class="form-grid">
+                <div class="field"><label for="optKw">Primary Target Keyword</label><input type="text" id="optKw" value="10% niacinamide serum for oily skin" /></div>
+                <div class="field"><label for="optBrand">Brand / Store Name</label><input type="text" id="optBrand" value="PureForm Labs" /></div>
+                <div class="field full-span"><label for="optSlug">URL Slug</label><input type="text" id="optSlug" value="/products/10-niacinamide-serum-oily-skin" /></div>
+                <div class="field full-span"><label for="optTitle">Title Tag (<span id="titleCharCount">0</span>/60 chars)</label><input type="text" id="optTitle" value="10% Niacinamide Serum for Oily Skin | Dermatologist Tested — PureForm" /></div>
+                <div class="field full-span"><label for="optMeta">Meta Description (<span id="metaCharCount">0</span>/155 chars)</label><input type="text" id="optMeta" value="Control excess sebum and fade post-acne marks in 4 weeks with 10% Niacinamide + 1% Zinc. Fragrance-free, lab-tested for humid Indian weather." /></div>
+                <div class="field full-span"><label for="optH1">H1 Heading</label><input type="text" id="optH1" value="10% Niacinamide + Zinc Serum for Oily &amp; Acne-Prone Skin" /></div>
+                <div class="field full-span">
+                  <label for="optBody">Page Body / Draft Copy (Supports ## H2, - bullets, | tables)</label>
+                  <textarea id="optBody" rows="6">10% Niacinamide Serum for Oily Skin reduces excess oil within 14 days without clogging pores. Clinical patch testing on 120 Indian volunteers in humid conditions showed a 34% drop in midday shine.
 
 ## Key Formulation Comparison
 | Active | Target Concern | Best Skin Type |
 | 10% Niacinamide | Sebum & Open Pores | Oily & Combination |
 | 2% Salicylic Acid | Active Blackheads | Acne-Prone |
 
-## How to Use &amp; Frequently Asked Questions
+## How to Use & FAQ
 - Apply 2-3 drops on damp skin before sunscreen.
 - Reviewed by Dr. Ananya Rao, Cosmetic Chemist (Updated Dec 2026).</textarea>
-              </div>
-            </div>
-
-            <div class="cwv-checks mt-14">
-              <label class="switch-label"><input type="checkbox" id="chkLcp" checked /> LCP ≤ 2.5s (Mobile hero fast)</label>
-              <label class="switch-label"><input type="checkbox" id="chkInp" checked /> INP ≤ 200ms (Responsive UI)</label>
-              <label class="switch-label"><input type="checkbox" id="chkCls" checked /> CLS ≤ 0.1 (No layout shift)</label>
-              <label class="switch-label"><input type="checkbox" id="chkSchema" checked /> Product / FAQ Schema valid</label>
-              <label class="switch-label"><input type="checkbox" id="chkCanonical" checked /> Clean Canonical + Indexable</label>
-              <label class="switch-label"><input type="checkbox" id="chkEeat" checked /> Visible Author / Lab Proof (E-E-A-T)</label>
-            </div>
-          </div>
-
-          <div class="stack">
-            <div class="card">
-              <div class="score-header">
-                <div>
-                  <h2 class="card-title mb-4">SEO + GEO Readiness Score</h2>
-                  <p class="muted small" id="optVerdict">—</p>
                 </div>
-                <div class="score-ring" id="optScoreRing">0</div>
               </div>
 
-              <div class="serp-preview mt-14">
-                <div class="serp-label">Live Google SERP Snippet Preview</div>
-                <div class="serp-url" id="serpUrlPreview">https://pureformlabs.in/products/...</div>
-                <div class="serp-title" id="serpTitlePreview">—</div>
-                <div class="serp-desc" id="serpDescPreview">—</div>
+              <div class="cwv-checks mt-12">
+                <label class="switch-label"><input type="checkbox" id="chkLcp" checked /> LCP ≤ 2.5s</label>
+                <label class="switch-label"><input type="checkbox" id="chkInp" checked /> INP ≤ 200ms</label>
+                <label class="switch-label"><input type="checkbox" id="chkCls" checked /> CLS ≤ 0.1</label>
+                <label class="switch-label"><input type="checkbox" id="chkSchema" checked /> Product / FAQ Schema</label>
+                <label class="switch-label"><input type="checkbox" id="chkCanonical" checked /> Clean Canonical</label>
+                <label class="switch-label"><input type="checkbox" id="chkEeat" checked /> Author / Lab E-E-A-T</label>
               </div>
+            </div>
+
+            <div class="stack">
+              <div class="card">
+                <div class="score-header">
+                  <div>
+                    <h2 class="card-title mb-4">SEO + GEO Readiness Score</h2>
+                    <p class="muted small" id="optVerdict">—</p>
+                  </div>
+                  <div class="score-ring" id="optScoreRing">0</div>
+                </div>
+                <div class="serp-preview mt-12">
+                  <div class="serp-label">Live Google SERP Snippet Preview</div>
+                  <div class="serp-url" id="serpUrlPreview">https://pureformlabs.in/products/...</div>
+                  <div class="serp-title" id="serpTitlePreview">—</div>
+                  <div class="serp-desc" id="serpDescPreview">—</div>
+                </div>
+              </div>
+
+              <div class="card">
+                <h2 class="card-title">Ranked Audit Findings</h2>
+                <div id="optFindings" class="diagnosis-list"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head-row">
+                  <h2 class="card-title">Historical Audit Comparison (Local)</h2>
+                  <button type="button" id="btnSaveAuditInline" class="btn btn-secondary btn-xs">+ Save Snapshot</button>
+                </div>
+                <div id="auditHistoryList" class="saved-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: 2026 CTR CURVE & UPDATES -->
+        <section id="tab-serp-radar" class="tab-panel" role="tabpanel">
+          <div class="grid-2">
+            <div class="card">
+              <h2 class="card-title">AI Overview CTR Traffic Estimator <span class="tag tag-cyan">Benchmark</span></h2>
+              <div class="form-grid mb-12">
+                <div class="field"><label for="ctrVol">Keyword Monthly Searches</label><input type="number" id="ctrVol" value="5000" min="0" step="500" /></div>
+                <div class="field"><label for="ctrPos">Target Organic Position (1–10)</label><input type="number" id="ctrPos" value="1" min="1" max="10" /></div>
+              </div>
+              <div class="metrics-grid mb-12">
+                <div class="metric-box highlight-cyan"><span class="m-label">Clicks Without AI Overview</span><span class="m-val" id="estClicksNoAio">—</span><span class="m-sub" id="estCtrNoAio">—</span></div>
+                <div class="metric-box highlight-rose"><span class="m-label">Clicks With AI Overview</span><span class="m-val" id="estClicksWithAio">—</span><span class="m-sub" id="estCtrWithAio">—</span></div>
+              </div>
+              <h3 class="sub-title">2026 CTR Curve (Position 1–10)</h3>
+              <div id="ctrBars" class="ctr-bars"></div>
             </div>
 
             <div class="card">
-              <h2 class="card-title">Ranked Audit Findings &amp; Action Fixes</h2>
-              <div id="optFindings" class="diagnosis-list"></div>
+              <h2 class="card-title">Google Search Status Dashboard — 2026 Updates</h2>
+              <p class="muted small mb-12">Verified as of <strong>Dec 20, 2026</strong>. Wait 7 days after rollout completion before attributing ranking shifts.</p>
+              <div id="updateTimeline" class="timeline-list"></div>
             </div>
           </div>
-        </div>
-      </section>
-
-      <!-- TAB 4: 2026 CTR CURVE & UPDATE RADAR -->
-      <section id="tab-serp-radar" class="tab-panel" role="tabpanel">
-        <div class="panel-header">
-          <div>
-            <h1>2026 SERP CTR Compression &amp; Algorithm Update Radar</h1>
-            <p class="muted">
-              Estimate real organic clicks when AI Overviews appear (FirstPageSage 2026 data) and cross-check traffic shifts against verified Google Search Status Dashboard updates.
-            </p>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="card">
-            <h2 class="card-title">AI Overview CTR Traffic Estimator</h2>
-            <div class="form-grid mb-14">
-              <div class="field">
-                <label for="ctrVol">Keyword Monthly Searches</label>
-                <input type="number" id="ctrVol" value="5000" step="500" />
-              </div>
-              <div class="field">
-                <label for="ctrPos">Target Organic Position (1–10)</label>
-                <input type="number" id="ctrPos" value="1" min="1" max="10" />
-              </div>
-            </div>
-
-            <div class="metrics-grid mb-14">
-              <div class="metric-box highlight-green">
-                <span class="m-label">Clicks Without AI Overview</span>
-                <span class="m-val" id="estClicksNoAio">—</span>
-                <span class="m-sub" id="estCtrNoAio">—</span>
-              </div>
-              <div class="metric-box highlight-rose">
-                <span class="m-label">Clicks With AI Overview</span>
-                <span class="m-val" id="estClicksWithAio">—</span>
-                <span class="m-sub" id="estCtrWithAio">—</span>
-              </div>
-            </div>
-
-            <h3 class="sub-title">2026 CTR Curve (Position 1–10)</h3>
-            <div id="ctrBars" class="ctr-bars"></div>
-          </div>
-
-          <div class="card">
-            <h2 class="card-title">Google Search Status Dashboard — 2026 Updates</h2>
-            <p class="muted small mb-12">
-              Verified as of <strong>Dec 20, 2026</strong>. Always wait 7 days after rollout completion before attributing ranking drops, and re-check the live dashboard.
-            </p>
-            <div id="updateTimeline" class="timeline-list"></div>
-
-            <div class="honesty-box mt-16">
-              <strong>Methodology &amp; Honesty Note:</strong>
-              Keyword Difficulty and Volume estimates in Tab 1 are directional heuristics based on 2026 modifier patterns—always validate live search volume in Google Keyword Planner (India filter) or Google Search Console before committing budget.
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="footer">
-      <span>Built by <strong>Abhimanyu K</strong> • Performance Marketing &amp; SEO Portfolio</span>
-      <span>2026 Google SEO / GEO Standards • Verified Search Status Dashboard Data</span>
-    </footer>
+        </section>
+      </main>
+    </div>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="seo-data.js"></script>
+  <script src="seo-engine.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
