@@ -58,9 +58,9 @@
       <div class="sb-section">
         <span class="sb-label">Data Epistemology</span>
         <div class="legend-box">
-          <div><span class="tag tag-green">Measured</span> GSC CSV uploads</div>
-          <div><span class="tag tag-cyan">Benchmark</span> 2026 SERP / Updates</div>
-          <div><span class="tag tag-amber">Estimate</span> Heuristic KD &amp; ICE</div>
+          <div><span class="tag tag-green">Measured</span> User-uploaded GSC CSV</div>
+          <div><span class="tag tag-amber">Sample</span> Preloaded demo GSC CSV</div>
+          <div><span class="tag tag-cyan">Estimate</span> Benchmarks, KD &amp; ICE</div>
         </div>
       </div>
 
@@ -92,15 +92,17 @@
       <!-- KPI Strip -->
       <div class="kpi-strip">
         <div class="kpi-pill">
-          <span class="kpi-label">2026 Zero-Click <span class="tag tag-cyan">Benchmark</span></span>
+          <span class="kpi-label">Zero-Click Share <span class="tag tag-cyan">Estimate</span></span>
           <span class="kpi-val text-amber">~68%</span>
+          <span class="muted small" style="font-size:10px;">Source: SparkToro Zero-Click Study (synthesis)</span>
         </div>
         <div class="kpi-pill">
-          <span class="kpi-label">Pos #1 CTR (No AIO → AIO)</span>
+          <span class="kpi-label">Pos #1 CTR (No AIO → AIO) <span class="tag tag-cyan">Estimate</span></span>
           <span class="kpi-val">22.6% → 3.6%</span>
+          <span class="muted small" style="font-size:10px;">Source: FirstPageSage / Backlinko synthesis</span>
         </div>
         <div class="kpi-pill">
-          <span class="kpi-label">GSC Quick Wins <span class="tag tag-green">Measured</span></span>
+          <span class="kpi-label">GSC Quick Wins <span class="tag tag-amber" id="stripGscSourceTag">Sample</span></span>
           <span class="kpi-val text-cyan" id="stripGscWins">0</span>
         </div>
         <div class="kpi-pill">
@@ -214,7 +216,7 @@
 
             <div class="card">
               <div class="card-head-row">
-                <h2 class="card-title">GSC Quick-Win Miner <span class="tag tag-green">Measured</span></h2>
+                <h2 class="card-title">GSC Quick-Win Miner <span class="tag tag-amber" id="gscCardSourceTag">Sample</span></h2>
               </div>
               <p class="muted small mb-12">
                 Upload a Google Search Console <code>Queries.csv</code> export (<code>Top queries,Clicks,Impressions,CTR,Position</code>) or paste rows below.
@@ -334,7 +336,7 @@ niacinamide serum for open pores,210,"5,400",3.89%,6.1</textarea>
         <section id="tab-serp-radar" class="tab-panel" role="tabpanel">
           <div class="grid-2">
             <div class="card">
-              <h2 class="card-title">AI Overview CTR Traffic Estimator <span class="tag tag-cyan">Benchmark</span></h2>
+              <h2 class="card-title">AI Overview CTR Traffic Estimator <span class="tag tag-cyan">Estimate</span></h2>
               <div class="form-grid mb-12">
                 <div class="field"><label for="ctrVol">Keyword Monthly Searches</label><input type="number" id="ctrVol" value="5000" min="0" step="500" /></div>
                 <div class="field"><label for="ctrPos">Target Organic Position (1–10)</label><input type="number" id="ctrPos" value="1" min="1" max="10" /></div>
@@ -345,11 +347,12 @@ niacinamide serum for open pores,210,"5,400",3.89%,6.1</textarea>
               </div>
               <h3 class="sub-title">2026 CTR Curve (Position 1–10)</h3>
               <div id="ctrBars" class="ctr-bars"></div>
+              <p class="muted small mt-8">Source: FirstPageSage &amp; Backlinko CTR synthesis (directional estimate, not measured traffic).</p>
             </div>
 
             <div class="card">
               <h2 class="card-title">Google Search Status Dashboard — 2026 Updates</h2>
-              <p class="muted small mb-12">Verified as of <strong>Dec 20, 2026</strong>. Wait 7 days after rollout completion before attributing ranking shifts.</p>
+              <p class="muted small mb-12">Source: <a href="https://status.search.google.com/summary" target="_blank" rel="noopener noreferrer">Google Search Status Dashboard</a> (verified Dec 20, 2026). Wait 7 days after rollout completion before attributing ranking shifts.</p>
               <div id="updateTimeline" class="timeline-list"></div>
             </div>
           </div>

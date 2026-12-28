@@ -80,3 +80,14 @@ test("estimateAioTraffic handles zero searches and clamps position 1..10", () =>
   assert.equal(clamped.clicksNoAio, 7);
   assert.equal(clamped.clicksWithAio, 3);
 });
+
+test("classifyGscSource distinguishes preloaded Sample data from user-uploaded Measured CSV", () => {
+  const sample = "Top queries,Clicks,Impressions,CTR,Position\nwhat is niacinamide,12,14000,0.09%,18.5";
+  const uploaded = "Top queries,Clicks,Impressions,CTR,Position\nreal brand query,80,1200,6.67%,9.1";
+
+  assert.equal(E.classifyGscSource(sample, sample, false), "Sample");
+  assert.equal(E.classifyGscSource(sample, sample, true), "Sample");
+  assert.equal(E.classifyGscSource("", sample, true), "Sample");
+  assert.equal(E.classifyGscSource(uploaded, sample, false), "Sample");
+  assert.equal(E.classifyGscSource(uploaded, sample, true), "Measured");
+});

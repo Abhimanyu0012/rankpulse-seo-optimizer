@@ -243,9 +243,17 @@
     return { pos, ctrNoAio: row.noAio, ctrWithAio: row.withAio, clicksNoAio, clicksWithAio, compressionPct };
   }
 
+  function classifyGscSource(rawText, sampleText, fromUpload = false) {
+    const raw = (rawText || "").trim();
+    const sample = (sampleText || "").trim();
+    if (!raw || raw === sample) return "Sample";
+    return fromUpload ? "Measured" : "Sample";
+  }
+
   return {
     splitCsvLine,
     parseGscCsv,
+    classifyGscSource,
     generateKeywordMatrix,
     scorePageAudit,
     estimateAioTraffic

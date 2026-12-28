@@ -6,6 +6,9 @@
   let activeKeywords = [];
   let activeBrandId = "minimalist";
   let lastGscSummary = { total: 0, quickWins: 0, traps: 0, quickWinImpr: 0 };
+  const SAMPLE_GSC_TEXT = ($("gscInput")?.value || "").trim();
+  let gscFromUpload = false;
+  let gscSourceLabel = "Sample";
 
   function showToast(msg) {
     const t = $("toast");
@@ -69,7 +72,9 @@
   }
 
   function analyzeGsc() {
-    const parsed = E.parseGscCsv($("gscInput").value);
+    const rawText = $("gscInput").value;
+    gscSourceLabel = E.classifyGscSource(rawText, SAMPLE_GSC_TEXT, gscFromUpload);
+    const parsed = E.parseGscCsv(rawText);
     const errEl = $("gscError");
     if (parsed.error) {
       errEl.style.display = "block";
@@ -80,7 +85,7 @@
     } else {
       errEl.style.display = "none";
       lastGscSummary = parsed.summary;
-      $("gscSummary").innerHTML = `Parsed <strong>${parsed.summary.total}</strong> rows · <strong class="text-green">${parsed.summary.quickWins} Quick Wins (Pos 8–20)</strong> (${parsed.summary.quickWinImpr.toLocaleString("en-IN")} impr) · <strong class="text-rose">${parsed.summary.traps} Traps</strong>`;
+      $("gscSummary").innerHTML = `Parsed <strong>${parsed.summary.total}</strong> rows (${gscSourceLabel}) · <strong class="text-green">${parsed.summary.quickWins} Quick Wins (Pos 8–20)</strong> (${parsed.summary.quickWinImpr.toLocaleString("en-IN")} impr) · <strong class="text-rose">${parsed.summary.traps} Traps</strong>`;
       $("gscResults").innerHTML = parsed.rows.map((it) => {
         if (it.isTrap) {
           return `<div class="gsc-item trap"><strong>${it.query}</strong> (Pos ${it.pos}, ${it.impr.toLocaleString()} impr) — <span class="text-rose">Zero-Click AIO Trap:</span> Low CTR expected.</div>`;
@@ -92,6 +97,11 @@
       }).join("");
     }
     $("stripGscWins").textContent = lastGscSummary.quickWins;
+    [$("stripGscSourceTag"), $("gscCardSourceTag")].forEach((tag) => {
+      if (!tag) return;
+      tag.textContent = gscSourceLabel;
+      tag.className = "tag " + (gscSourceLabel === "Measured" ? "tag-green" : "tag-amber");
+    });
     renderOverviewMetrics();
   }
 
@@ -209,8 +219,8 @@
 
     $("overviewMetrics").innerHTML = `
       <div class="metric-box highlight-cyan"><span class="m-label">Winning Keywords</span><span class="m-val">${winning.length}</span><span class="m-sub">Avg ICE: ${avgIce} (Estimate)</span></div>
-      <div class="metric-box"><span class="m-label">GSC Pos 8–20 Quick Wins</span><span class="m-val text-green">${lastGscSummary.quickWins}</span><span class="m-sub">${lastGscSummary.quickWinImpr.toLocaleString("en-IN")} impr (Measured)</span></div>
-      <div class="metric-box"><span class="m-label">Page Audit Score</span><span class="m-val">${scoreText}</span><span class="m-sub">On-Page + GEO + CWV</span></div>
+      <div class="metric-box"><span class="m-label">GSC Pos 8–20 Quick Wins</span><span class="m-val text-green">${lastGscSummary.quickWins}</span><span class="m-sub">${lastGscSummary.quickWinImpr.toLocaleString("en-IN")} impr (${gscSourceLabel})</span></div>
+      <div class="metric-box"><span class="m-label">Page Audit Score</span><span class="m-val">${scoreText}</span><span class="m-sub">On-Page + GEO + CWV (Calculated)</span></div>
       <div class="metric-box"><span class="m-label">Saved Audit Snapshots</span><span class="m-val">${getAuditHistory().length}</span><span class="m-sub">Stored locally</span></div>
     `;
   }
@@ -359,6 +369,7 @@
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
+      gscFromUpload = true;
       $("gscInput").value = String(reader.result || "");
       analyzeGsc();
       showToast("Loaded GSC CSV: " + file.name);
